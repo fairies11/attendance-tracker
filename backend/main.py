@@ -24,3 +24,33 @@ def get_students():
             text("SELECT id, first_name, last_name, student_number FROM students")
         )
         return [dict(row._mapping) for row in rows]
+
+
+@app.get("/stats")
+def get_stats():
+    with engine.connect() as conn:
+        row = conn.execute(
+            text(
+                "SELECT COUNT(*) AS total, "
+                "SUM(status = 'PRESENT') AS present, "
+                "SUM(status = 'LATE') AS late, "
+                "SUM(status = 'ABSENT') AS absent, "
+                "ROUND(100 * SUM(status IN ('PRESENT','LATE')) / COUNT(*)) AS percent "
+                "FROM attendance"
+            )
+        ).one()
+        return {k: int(v) for k, v in row._mapping.items()}
+
+
+@app.get("/attendance")
+def get_attendance():
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT s.id, s.first_name, s.last_name, s.student_number, a.status "
+                "FROM students s "
+                "LEFT JOIN attendance a ON a.student_id = s.id "
+                "ORDER BY s.last_name"
+            )
+        )
+        return [dict(row._mapping) for row in rows]
