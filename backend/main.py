@@ -1,7 +1,17 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from sqlalchemy import create_engine, text
 
-DB_URL = "mysql+pymysql://attendance:attendance_dev@127.0.0.1:3306/attendance"
+# .env лежит в корне проекта, на уровень выше папки backend
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+DB_URL = os.getenv("DATABASE_URL")
+if not DB_URL:
+    raise RuntimeError("В файле .env не найдена переменная DATABASE_URL")
+
 engine = create_engine(DB_URL)
 
 app = FastAPI()
