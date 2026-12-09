@@ -134,3 +134,22 @@ def api_students():
             d["month_percent"] = int(d["month_percent"] or 0)
             result.append(d)
         return result
+
+
+@app.get("/groups-page")
+def groups_page():
+    return FileResponse(BASE_DIR / "frontend" / "groups.html")
+
+
+@app.get("/api/groups")
+def api_groups():
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT g.id, g.name, g.description, COUNT(s.id) AS students_count "
+                "FROM study_groups g LEFT JOIN students s ON s.group_id = g.id "
+                "GROUP BY g.id, g.name, g.description "
+                "ORDER BY g.id"
+            )
+        )
+        return [dict(r._mapping) for r in rows]

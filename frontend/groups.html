@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Attendance Tracker: Группы</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #7942B3;
+            --deep: #633197;
+            --accent: #AF81DB;
+            --soft: #F1E8FA;
+            --bg: #FAF8FC;
+            --white: #fff;
+            --ink: #251B32;
+            --muted: #746782;
+            --line: #EDE6F2
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 230px;
+            background: var(--white);
+            border-right: 1px solid var(--line);
+            padding: 24px 16px;
+            flex-shrink: 0
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 28px
+        }
+
+        .logo i {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--brand);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-style: normal;
+            font-weight: 700
+        }
+
+        .logo b {
+            display: block;
+            font-size: 15px
+        }
+
+        .logo small {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: .08em
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: .08em;
+            margin-bottom: 10px
+        }
+
+        .menu a {
+            display: block;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 4px
+        }
+
+        .menu a.active {
+            background: var(--soft);
+            color: var(--deep);
+            font-weight: 600
+        }
+
+        main {
+            flex: 1;
+            padding: 28px 32px;
+            max-width: 1100px
+        }
+
+        .crumbs {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 4px
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px
+        }
+
+        .search {
+            width: 100%;
+            max-width: 360px;
+            padding: 11px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--white);
+            font: inherit;
+            font-size: 14px;
+            margin-bottom: 18px
+        }
+
+        .groups {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px
+        }
+
+        .head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px
+        }
+
+        .ico {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--soft);
+            color: var(--deep);
+            display: grid;
+            place-items: center;
+            font-weight: 700
+        }
+
+        .head b {
+            display: block;
+            font-size: 17px
+        }
+
+        .head small {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .count {
+            font-size: 14px;
+            margin-bottom: 16px
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 12px;
+            background: var(--soft);
+            color: var(--deep);
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none
+        }
+
+        .btn.main {
+            background: var(--brand);
+            color: #fff
+        }
+
+        .empty {
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        @media(max-width:860px) {
+            .sidebar {
+                display: none
+            }
+
+            .groups {
+                grid-template-columns: 1fr
+            }
+
+            main {
+                padding: 20px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="logo"><i>✓</i>
+            <div><b>Attendance</b><small>TRACKER</small></div>
+        </div>
+        <div class="menu-title">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <nav class="menu">
+            <a href="/">Главная</a>
+            <a class="active" href="/groups-page">Группы</a>
+            <a href="/students-page">Студенты</a>
+            <a href="#">Посещаемость</a>
+            <a href="#">Журнал</a>
+            <a href="#">Отчёты</a>
+            <a href="#">Уведомления</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="crumbs">Рабочее пространство / Учебные группы</div>
+        <h1>Учебные группы</h1>
+        <div class="sub" id="sub">Загрузка...</div>
+
+        <input class="search" id="search" placeholder="Название группы">
+        <div class="groups" id="groups"></div>
+        <a class="btn main" href="#">+ Добавить группу</a>
+    </main>
+
+    <script>
+        let groups = [];
+
+        function render() {
+            const q = document.getElementById("search").value.trim().toLowerCase();
+            const list = groups.filter(g => g.name.toLowerCase().includes(q));
+            document.getElementById("groups").innerHTML = list.length ? list.map(g =>
+                '<div class="card"><div class="head"><div class="ico">' + g.name + '</div>' +
+                '<div><b>' + g.name + '</b><small>' + (g.description || "") + '</small></div></div>' +
+                '<div class="count">' + g.students_count + ' обучающихся</div>' +
+                '<a class="btn" href="/students-page">Открыть группу</a></div>'
+            ).join("") : '<p class="empty">Групп не найдено</p>';
+        }
+
+        document.getElementById("search").addEventListener("input", render);
+
+        fetch("/api/groups").then(r => r.json()).then(d => {
+            groups = d;
+            document.getElementById("sub").textContent = "Всего групп: " + d.length;
+            render();
+        }).catch(() => {
+            document.getElementById("sub").textContent = "Не удалось загрузить данные";
+        });
+    </script>
+</body>
+
+</html>
