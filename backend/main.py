@@ -74,7 +74,8 @@ def get_dashboard():
                 "COALESCE(SUM(status = 'ABSENT'), 0) AS absent, "
                 "COALESCE(ROUND(100 * SUM(status IN ('PRESENT','LATE')) "
                 "/ NULLIF(COUNT(*), 0)), 0) AS percent "
-                "FROM attendance"
+                "FROM attendance "
+                "WHERE lesson_id = (SELECT id FROM lessons ORDER BY lesson_date DESC LIMIT 1)"
             )
         ).one()
         attention = conn.execute(
@@ -82,6 +83,7 @@ def get_dashboard():
                 "SELECT s.first_name, s.last_name, a.status "
                 "FROM students s JOIN attendance a ON a.student_id = s.id "
                 "WHERE a.status IN ('ABSENT','LATE') "
+                "AND a.lesson_id = (SELECT id FROM lessons ORDER BY lesson_date DESC LIMIT 1) "
                 "ORDER BY a.status = 'ABSENT' DESC, s.last_name"
             )
         )
@@ -105,4 +107,30 @@ def get_dashboard():
         result = {k: int(v) for k, v in stats._mapping.items()}
         result["attention"] = [dict(r._mapping) for r in attention]
         result["lesson"] = dict(lesson) if lesson else None
+        return result
+
+
+@app.get("/students-page")
+def students_page():
+    return FileResponse(BASE_DIR / "frontend" / "students.html")
+
+
+@app.get("/api/students")
+def api_students():
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT s.id, s.first_name, s.last_name, "
+                "(SELECT ROUND(100 * SUM(a.status IN ('PRESENT','LATE')) / COUNT(*)) "
+                " FROM attendance a WHERE a.student_id = s.id) AS month_percent, "
+                "(SELECT a.status FROM attendance a JOIN lessons l ON l.id = a.lesson_id "
+                " WHERE a.student_id = s.id ORDER BY l.lesson_date DESC LIMIT 1) AS today_status "
+                "FROM students s ORDER BY s.id"
+            )
+        )
+        result = []
+        for r in rows:
+            d = dict(r._mapping)
+            d["month_percent"] = int(d["month_percent"] or 0)
+            result.append(d)
         return result

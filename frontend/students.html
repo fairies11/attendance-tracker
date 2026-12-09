@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Attendance Tracker: Студенты</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #7942B3;
+            --deep: #633197;
+            --accent: #AF81DB;
+            --soft: #F1E8FA;
+            --bg: #FAF8FC;
+            --white: #fff;
+            --ink: #251B32;
+            --muted: #746782;
+            --line: #EDE6F2
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 230px;
+            background: var(--white);
+            border-right: 1px solid var(--line);
+            padding: 24px 16px;
+            flex-shrink: 0
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 28px
+        }
+
+        .logo i {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--brand);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-style: normal;
+            font-weight: 700
+        }
+
+        .logo b {
+            display: block;
+            font-size: 15px
+        }
+
+        .logo small {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: .08em
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: .08em;
+            margin-bottom: 10px
+        }
+
+        .menu a {
+            display: block;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 4px
+        }
+
+        .menu a.active {
+            background: var(--soft);
+            color: var(--deep);
+            font-weight: 600
+        }
+
+        main {
+            flex: 1;
+            padding: 28px 32px;
+            max-width: 1100px
+        }
+
+        .crumbs {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 4px
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px
+        }
+
+        .search {
+            width: 100%;
+            max-width: 360px;
+            padding: 11px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--bg);
+            font: inherit;
+            font-size: 14px;
+            margin-bottom: 14px
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap
+        }
+
+        .chip {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 0;
+            background: var(--soft);
+            color: var(--deep);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .chip.active {
+            background: var(--brand);
+            color: #fff
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th {
+            text-align: left;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+            padding: 8px 10px
+        }
+
+        td {
+            padding: 12px 10px;
+            border-top: 1px solid var(--line);
+            font-size: 14px
+        }
+
+        .who {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500
+        }
+
+        .av {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--soft);
+            color: var(--deep);
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap
+        }
+
+        .b-ABSENT {
+            background: #FBDDE4;
+            color: #B0264A
+        }
+
+        .b-LATE {
+            background: #FDEBC8;
+            color: #8A5A00
+        }
+
+        .b-PRESENT {
+            background: #DDF3EA;
+            color: #167A55
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 16px 10px;
+            font-size: 14px
+        }
+
+        @media(max-width:860px) {
+            .sidebar {
+                display: none
+            }
+
+            main {
+                padding: 20px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="logo"><i>✓</i>
+            <div><b>Attendance</b><small>TRACKER</small></div>
+        </div>
+        <div class="menu-title">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <nav class="menu">
+            <a href="/">Главная</a>
+            <a href="#">Группы</a>
+            <a class="active" href="/students-page">Студенты</a>
+            <a href="#">Посещаемость</a>
+            <a href="#">Журнал</a>
+            <a href="#">Отчёты</a>
+            <a href="#">Уведомления</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="crumbs">Рабочее пространство / Обучающиеся</div>
+        <h1>Обучающиеся</h1>
+        <div class="sub" id="sub">Загрузка...</div>
+
+        <div class="card">
+            <input class="search" id="search" placeholder="Поиск по имени обучающегося">
+            <div class="filters" id="filters"></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Обучающийся</th>
+                        <th>За месяц</th>
+                        <th>Статус на сегодня</th>
+                    </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        const STATUS = { ABSENT: "× Отсутствует", LATE: "◷ Опоздал", PRESENT: "✓ Присутствует" };
+        const FILTERS = [["ALL", "Все"], ["PRESENT", "Были"], ["LATE", "Опозд."], ["ABSENT", "Нет"]];
+        let students = [], filter = "ALL";
+
+        function render() {
+            const q = document.getElementById("search").value.trim().toLowerCase();
+            const list = students.filter(s =>
+                (filter === "ALL" || s.today_status === filter) &&
+                (s.first_name + " " + s.last_name).toLowerCase().includes(q));
+
+            document.getElementById("filters").innerHTML = FILTERS.map(([key, name]) => {
+                const n = key === "ALL" ? students.length : students.filter(s => s.today_status === key).length;
+                return '<button class="chip' + (key === filter ? " active" : "") + '" data-key="' + key + '">' + name + " " + n + "</button>";
+            }).join("");
+
+            document.getElementById("rows").innerHTML = list.length ? list.map(s =>
+                '<tr><td><div class="who"><div class="av">' + (s.first_name[0] + s.last_name[0]).toUpperCase() + '</div>' +
+                s.first_name + " " + s.last_name + '</div></td><td>' + s.month_percent + '%</td>' +
+                '<td><span class="badge b-' + s.today_status + '">' + STATUS[s.today_status] + '</span></td></tr>'
+            ).join("") : '<tr><td colspan="3" class="empty">Никого не найдено</td></tr>';
+        }
+
+        document.getElementById("filters").addEventListener("click", e => {
+            if (e.target.dataset.key) { filter = e.target.dataset.key; render(); }
+        });
+        document.getElementById("search").addEventListener("input", render);
+
+        fetch("/api/students").then(r => r.json()).then(d => {
+            students = d;
+            document.getElementById("sub").textContent = "Группа 8Б · " + d.length + " обучающихся";
+            render();
+        }).catch(() => {
+            document.getElementById("sub").textContent = "Не удалось загрузить данные";
+        });
+    </script>
+</body>
+
+</html>
