@@ -153,3 +153,78 @@ def api_groups():
             )
         )
         return [dict(r._mapping) for r in rows]
+
+
+from typing import List
+
+from fastapi import HTTPException
+from pydantic import BaseModel
+
+
+class Mark(BaseModel):
+    student_id: int
+    status: str
+
+
+class MarksIn(BaseModel):
+    marks: List[Mark]
+
+
+@app.get("/attendance-page")
+def attendance_page():
+    return FileResponse(BASE_DIR / "frontend" / "attendance.html")
+
+
+@app.get("/api/lessons")
+def api_lessons():
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT id, CAST(lesson_date AS CHAR) AS lesson_date "
+                "FROM lessons WHERE group_id = 1 ORDER BY lesson_date"
+            )
+        )
+        return [dict(r._mapping) for r in rows]
+
+
+@app.get("/api/marks/{lesson_id}")
+def api_get_marks(lesson_id: int):
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT s.id, s.first_name, s.last_name, "
+                "(SELECT ROUND(100 * SUM(a2.status IN ('PRESENT','LATE')) / COUNT(*)) "
+                " FROM attendance a2 WHERE a2.student_id = s.id) AS month_percent, "
+                "a.status "
+                "FROM students s "
+                "JOIN lessons l ON l.id = :lid AND l.group_id = s.group_id "
+                "LEFT JOIN attendance a ON a.student_id = s.id AND a.lesson_id = l.id "
+                "ORDER BY s.id"
+            ),
+            {"lid": lesson_id},
+        )
+        result = []
+        for r in rows:
+            d = dict(r._mapping)
+            d["month_percent"] = int(d["month_percent"] or 0)
+            result.append(d)
+        return result
+
+
+@app.post("/api/marks/{lesson_id}")
+def api_save_marks(lesson_id: int, data: MarksIn):
+    allowed = {"PRESENT", "LATE", "ABSENT"}
+    for m in data.marks:
+        if m.status not in allowed:
+            raise HTTPException(status_code=400, detail="Неверный статус")
+    with engine.begin() as conn:
+        for m in data.marks:
+            conn.execute(
+                text(
+                    "INSERT INTO attendance (student_id, lesson_id, status) "
+                    "VALUES (:s, :l, :st) "
+                    "ON DUPLICATE KEY UPDATE status = VALUES(status)"
+                ),
+                {"s": m.student_id, "l": lesson_id, "st": m.status},
+            )
+    return {"saved": len(data.marks)}

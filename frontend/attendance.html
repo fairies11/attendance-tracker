@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Attendance Tracker: Отметка посещаемости</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #7942B3;
+            --deep: #633197;
+            --accent: #AF81DB;
+            --soft: #F1E8FA;
+            --bg: #FAF8FC;
+            --white: #fff;
+            --ink: #251B32;
+            --muted: #746782;
+            --line: #EDE6F2
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 230px;
+            background: var(--white);
+            border-right: 1px solid var(--line);
+            padding: 24px 16px;
+            flex-shrink: 0
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 28px
+        }
+
+        .logo i {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--brand);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-style: normal;
+            font-weight: 700
+        }
+
+        .logo b {
+            display: block;
+            font-size: 15px
+        }
+
+        .logo small {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: .08em
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: .08em;
+            margin-bottom: 10px
+        }
+
+        .menu a {
+            display: block;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 4px
+        }
+
+        .menu a.active {
+            background: var(--soft);
+            color: var(--deep);
+            font-weight: 600
+        }
+
+        main {
+            flex: 1;
+            padding: 28px 32px;
+            max-width: 1100px
+        }
+
+        .crumbs {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 4px
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 18px
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap
+        }
+
+        .chip {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 0;
+            background: var(--soft);
+            color: var(--deep);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .chip.active {
+            background: var(--brand);
+            color: #fff
+        }
+
+        .summary {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--soft);
+            color: var(--deep)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th {
+            text-align: left;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+            padding: 8px 10px
+        }
+
+        td {
+            padding: 10px;
+            border-top: 1px solid var(--line);
+            font-size: 14px;
+            vertical-align: middle
+        }
+
+        .who {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500
+        }
+
+        .av {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--soft);
+            color: var(--deep);
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .st {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .st button {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 0;
+            background: var(--bg);
+            color: var(--muted);
+            font-size: 17px;
+            cursor: pointer
+        }
+
+        .st button.on-PRESENT {
+            background: #DDF3EA;
+            color: #167A55
+        }
+
+        .st button.on-LATE {
+            background: #FDEBC8;
+            color: #8A5A00
+        }
+
+        .st button.on-ABSENT {
+            background: #FBDDE4;
+            color: #B0264A
+        }
+
+        .st span {
+            font-size: 12px;
+            color: var(--muted);
+            margin-left: 6px;
+            min-width: 84px
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        .btn {
+            padding: 11px 18px;
+            border-radius: 12px;
+            border: 0;
+            background: var(--brand);
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer
+        }
+
+        .btn.soft {
+            background: var(--soft);
+            color: var(--deep)
+        }
+
+        #msg {
+            font-size: 14px;
+            color: #167A55
+        }
+
+        #msg.err {
+            color: #B0264A
+        }
+
+        @media(max-width:860px) {
+            .sidebar {
+                display: none
+            }
+
+            main {
+                padding: 20px
+            }
+
+            .st span {
+                display: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="logo"><i>✓</i>
+            <div><b>Attendance</b><small>TRACKER</small></div>
+        </div>
+        <div class="menu-title">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <nav class="menu">
+            <a href="/">Главная</a>
+            <a href="/groups-page">Группы</a>
+            <a href="/students-page">Студенты</a>
+            <a class="active" href="/attendance-page">Посещаемость</a>
+            <a href="#">Журнал</a>
+            <a href="#">Отчёты</a>
+            <a href="#">Уведомления</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="crumbs">Рабочее пространство / Отметка посещаемости</div>
+        <h1>Отметка посещаемости</h1>
+        <div class="sub">Группа 8Б · Ноябрь 2026</div>
+
+        <div class="card">
+            <div class="chips" id="dates"></div>
+            <div class="summary" id="summary"></div>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Обучающийся</th>
+                        <th>За месяц</th>
+                        <th>Статус на сегодня</th>
+                    </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
+        </div>
+
+        <div class="actions">
+            <button class="btn" id="save">Сохранить отметки</button>
+            <button class="btn soft" id="all">Все присутствуют</button>
+            <span id="msg"></span>
+        </div>
+    </main>
+
+    <script>
+        const DAYS = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+        const TEXT = { PRESENT: "Присутствует", LATE: "Опоздал", ABSENT: "Отсутствует" };
+        let lessons = [], current = null, students = [], dirty = false;
+
+        function label(d) {
+            const dt = new Date(d + "T00:00:00");
+            return DAYS[dt.getDay()] + " " + dt.getDate();
+        }
+
+        function setMsg(t, err) {
+            const m = document.getElementById("msg");
+            m.textContent = t;
+            m.className = err ? "err" : "";
+        }
+
+        function renderDates() {
+            document.getElementById("dates").innerHTML = lessons.map(l =>
+                '<button class="chip' + (l.id === current ? " active" : "") + '" data-id="' + l.id + '">' + label(l.lesson_date) + "</button>"
+            ).join("");
+        }
+
+        function renderRows() {
+            const c = { PRESENT: 0, LATE: 0, ABSENT: 0 };
+            students.forEach(s => { if (s.status) c[s.status]++; });
+            document.getElementById("summary").innerHTML =
+                '<span class="pill">' + c.PRESENT + ' были</span>' +
+                '<span class="pill">' + c.LATE + ' опоздали</span>' +
+                '<span class="pill">' + c.ABSENT + ' нет</span>';
+
+            document.getElementById("rows").innerHTML = students.map(s => {
+                const btn = (st, sym) =>
+                    '<button data-id="' + s.id + '" data-st="' + st + '" class="' + (s.status === st ? "on-" + st : "") + '">' + sym + "</button>";
+                return '<tr><td><div class="who"><div class="av">' + (s.first_name[0] + s.last_name[0]).toUpperCase() +
+                    "</div>" + s.first_name + " " + s.last_name + "</div></td><td>" + s.month_percent + "%</td>" +
+                    '<td><div class="st">' + btn("PRESENT", "✓") + btn("LATE", "◷") + btn("ABSENT", "×") +
+                    "<span>" + (s.status ? TEXT[s.status] : "Не отмечено") + "</span></div></td></tr>";
+            }).join("");
+        }
+
+        async function loadMarks(id) {
+            current = id;
+            dirty = false;
+            setMsg("");
+            const r = await fetch("/api/marks/" + id);
+            students = await r.json();
+            renderDates();
+            renderRows();
+        }
+
+        document.getElementById("dates").addEventListener("click", e => {
+            const id = Number(e.target.dataset.id);
+            if (!id || id === current) return;
+            if (dirty && !confirm("Есть несохранённые изменения. Перейти на другую дату без сохранения?")) return;
+            loadMarks(id);
+        });
+
+        document.getElementById("rows").addEventListener("click", e => {
+            const b = e.target.closest("button");
+            if (!b) return;
+            const s = students.find(x => x.id === Number(b.dataset.id));
+            s.status = b.dataset.st;
+            dirty = true;
+            setMsg("");
+            renderRows();
+        });
+
+        document.getElementById("all").addEventListener("click", () => {
+            students.forEach(s => s.status = "PRESENT");
+            dirty = true;
+            setMsg("");
+            renderRows();
+        });
+
+        document.getElementById("save").addEventListener("click", async () => {
+            const marks = students.filter(s => s.status).map(s => ({ student_id: s.id, status: s.status }));
+            if (!marks.length) { setMsg("Сначала отметьте хотя бы одного обучающегося", true); return; }
+            try {
+                const r = await fetch("/api/marks/" + current, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ marks })
+                });
+                if (!r.ok) throw new Error();
+                dirty = false;
+                setMsg("Отметки сохранены");
+            } catch (e) {
+                setMsg("Не удалось сохранить. Попробуйте ещё раз.", true);
+            }
+        });
+
+        fetch("/api/lessons").then(r => r.json()).then(d => {
+            lessons = d;
+            if (!d.length) { setMsg("Занятий пока нет", true); return; }
+            loadMarks(d[d.length - 1].id);
+        }).catch(() => setMsg("Не удалось загрузить данные", true));
+    </script>
+</body>
+
+</html>
