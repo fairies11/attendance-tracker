@@ -3,10 +3,12 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from sqlalchemy import create_engine, text
 
-# .env лежит в корне проекта, на уровень выше папки backend
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+# Корень проекта (на уровень выше папки backend)
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 DB_URL = os.getenv("DATABASE_URL")
 if not DB_URL:
@@ -15,6 +17,11 @@ if not DB_URL:
 engine = create_engine(DB_URL)
 
 app = FastAPI()
+
+
+@app.get("/")
+def index():
+    return FileResponse(BASE_DIR / "frontend" / "index.html")
 
 
 @app.get("/students")
@@ -54,3 +61,48 @@ def get_attendance():
             )
         )
         return [dict(row._mapping) for row in rows]
+
+
+@app.get("/api/dashboard")
+def get_dashboard():
+    with engine.connect() as conn:
+        stats = conn.execute(
+            text(
+                "SELECT COUNT(*) AS total, "
+                "COALESCE(SUM(status = 'PRESENT'), 0) AS present, "
+                "COALESCE(SUM(status = 'LATE'), 0) AS late, "
+                "COALESCE(SUM(status = 'ABSENT'), 0) AS absent, "
+                "COALESCE(ROUND(100 * SUM(status IN ('PRESENT','LATE')) "
+                "/ NULLIF(COUNT(*), 0)), 0) AS percent "
+                "FROM attendance"
+            )
+        ).one()
+        attention = conn.execute(
+            text(
+                "SELECT s.first_name, s.last_name, a.status "
+                "FROM students s JOIN attendance a ON a.student_id = s.id "
+                "WHERE a.status IN ('ABSENT','LATE') "
+                "ORDER BY a.status = 'ABSENT' DESC, s.last_name"
+            )
+        )
+        lesson = (
+            conn.execute(
+                text(
+                    "SELECT g.name AS group_name, l.subject, "
+                    "CAST(l.lesson_date AS CHAR) AS lesson_date, "
+                    "TIME_FORMAT(l.start_time, '%H:%i') AS start_time, "
+                    "TIME_FORMAT(l.end_time, '%H:%i') AS end_time, "
+                    "l.room, "
+                    "(SELECT COUNT(*) FROM students st WHERE st.group_id = g.id) AS students_count "
+                    "FROM lessons l JOIN study_groups g ON g.id = l.group_id "
+                    "ORDER BY l.lesson_date DESC LIMIT 1"
+                )
+            )
+            .mappings()
+            .first()
+        )
+
+        result = {k: int(v) for k, v in stats._mapping.items()}
+        result["attention"] = [dict(r._mapping) for r in attention]
+        result["lesson"] = dict(lesson) if lesson else None
+        return result
