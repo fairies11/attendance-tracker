@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Attendance Tracker: Отчёты</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #7942B3;
+            --deep: #633197;
+            --accent: #AF81DB;
+            --soft: #F1E8FA;
+            --bg: #FAF8FC;
+            --white: #fff;
+            --ink: #251B32;
+            --muted: #746782;
+            --line: #EDE6F2
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 230px;
+            background: var(--white);
+            border-right: 1px solid var(--line);
+            padding: 24px 16px;
+            flex-shrink: 0
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 28px
+        }
+
+        .logo i {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--brand);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-style: normal;
+            font-weight: 700
+        }
+
+        .logo b {
+            display: block;
+            font-size: 15px
+        }
+
+        .logo small {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: .08em
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: .08em;
+            margin-bottom: 10px
+        }
+
+        .menu a {
+            display: block;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 4px
+        }
+
+        .menu a.active {
+            background: var(--soft);
+            color: var(--deep);
+            font-weight: 600
+        }
+
+        main {
+            flex: 1;
+            padding: 28px 32px;
+            max-width: 1100px;
+            min-width: 0
+        }
+
+        .crumbs {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 4px
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 18px
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px
+        }
+
+        .chip {
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: var(--soft);
+            color: var(--deep);
+            font-size: 13px;
+            font-weight: 600
+        }
+
+        .chip.active {
+            background: var(--brand);
+            color: #fff
+        }
+
+        .grid3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 16px
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px
+        }
+
+        .card .label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 8px
+        }
+
+        .card .big {
+            font-size: 32px;
+            font-weight: 700
+        }
+
+        .card .hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .brand {
+            color: var(--brand)
+        }
+
+        .amber {
+            color: #B07A00
+        }
+
+        .red {
+            color: #B0264A
+        }
+
+        h2 {
+            font-size: 17px;
+            margin-bottom: 16px
+        }
+
+        .bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            height: 160px
+        }
+
+        .bar {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .bar div {
+            background: var(--accent);
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 6px
+        }
+
+        .bar.last div {
+            background: var(--brand)
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-top: 1px solid var(--line)
+        }
+
+        .item:first-of-type {
+            border-top: 0
+        }
+
+        .av {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--soft);
+            color: var(--deep);
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .item .name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .b-ABSENT {
+            background: #FBDDE4;
+            color: #B0264A
+        }
+
+        .b-LATE {
+            background: #FDEBC8;
+            color: #8A5A00
+        }
+
+        .empty {
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            border-radius: 12px;
+            background: var(--soft);
+            color: var(--deep);
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none
+        }
+
+        @media(max-width:860px) {
+            .sidebar {
+                display: none
+            }
+
+            .grid3,
+            .row {
+                grid-template-columns: 1fr
+            }
+
+            main {
+                padding: 20px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="logo"><i>✓</i>
+            <div><b>Attendance</b><small>TRACKER</small></div>
+        </div>
+        <div class="menu-title">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <nav class="menu">
+            <a href="/">Главная</a>
+            <a href="/groups-page">Группы</a>
+            <a href="/students-page">Студенты</a>
+            <a href="/attendance-page">Посещаемость</a>
+            <a href="/journal-page">Журнал</a>
+            <a class="active" href="/reports-page">Отчёты</a>
+            <a href="#">Уведомления</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="crumbs">Рабочее пространство / Аналитика и отчёты</div>
+        <h1>Аналитика и отчёты</h1>
+        <div class="sub" id="sub">Загрузка...</div>
+        <div class="chips"><span class="chip active">Ноябрь 2026</span><span class="chip active">Группа 8Б</span></div>
+
+        <div class="grid3">
+            <div class="card">
+                <div class="label">Посещаемость</div>
+                <div class="big brand" id="percent">–</div>
+                <div class="hint">Среднее за период</div>
+            </div>
+            <div class="card">
+                <div class="label">Опоздания</div>
+                <div class="big amber" id="late">–</div>
+                <div class="hint">За месяц</div>
+            </div>
+            <div class="card">
+                <div class="label">Пропуски</div>
+                <div class="big red" id="absent">–</div>
+                <div class="hint">За месяц</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="card">
+                <h2>Посещаемость по занятиям</h2>
+                <div class="bars" id="bars"></div>
+            </div>
+            <div class="card">
+                <h2>Требуют внимания</h2>
+                <div id="attention"></div>
+            </div>
+        </div>
+
+        <a class="btn" href="/api/journal.csv">Выгрузить отчёт</a>
+    </main>
+
+    <script>
+        const STATUS = { ABSENT: "× Отсутствует", LATE: "◷ Опоздал" };
+
+        fetch("/api/reports").then(r => r.json()).then(d => {
+            document.getElementById("sub").textContent = "Занятий в отчёте: " + d.days.length;
+            document.getElementById("percent").textContent = d.percent + "%";
+            document.getElementById("late").textContent = d.late;
+            document.getElementById("absent").textContent = d.absent;
+
+            document.getElementById("bars").innerHTML = d.days.map((x, i) =>
+                '<div class="bar' + (i === d.days.length - 1 ? " last" : "") + '">' + x.percent + "%" +
+                '<div style="height:' + (x.percent * 1.2) + 'px"></div>' +
+                x.lesson_date.slice(8, 10) + "." + x.lesson_date.slice(5, 7) + "</div>"
+            ).join("");
+
+            document.getElementById("attention").innerHTML = d.attention.length
+                ? d.attention.map(s =>
+                    '<div class="item"><div class="av">' + (s.first_name[0] + s.last_name[0]).toUpperCase() + "</div>" +
+                    '<div class="name">' + s.first_name + " " + s.last_name + "</div>" +
+                    '<span class="badge b-' + s.status + '">' + STATUS[s.status] + "</span></div>"
+                ).join("")
+                : '<p class="empty">Всё в порядке</p>';
+        }).catch(() => {
+            document.getElementById("sub").textContent = "Не удалось загрузить данные";
+        });
+    </script>
+</body>
+
+</html>

@@ -299,3 +299,50 @@ def journal_csv():
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="journal.csv"'},
     )
+
+
+@app.get("/reports-page")
+def reports_page():
+    return FileResponse(BASE_DIR / "frontend" / "reports.html")
+
+
+@app.get("/api/reports")
+def api_reports():
+    with engine.connect() as conn:
+        total = conn.execute(
+            text(
+                "SELECT COALESCE(ROUND(100 * SUM(a.status IN ('PRESENT','LATE')) "
+                "/ NULLIF(COUNT(*), 0)), 0) AS percent, "
+                "COALESCE(SUM(a.status = 'LATE'), 0) AS late, "
+                "COALESCE(SUM(a.status = 'ABSENT'), 0) AS absent "
+                "FROM attendance a JOIN lessons l ON l.id = a.lesson_id "
+                "WHERE l.group_id = 1"
+            )
+        ).one()
+        days = conn.execute(
+            text(
+                "SELECT CAST(l.lesson_date AS CHAR) AS lesson_date, "
+                "ROUND(100 * SUM(a.status IN ('PRESENT','LATE')) / COUNT(*)) AS percent "
+                "FROM lessons l JOIN attendance a ON a.lesson_id = l.id "
+                "WHERE l.group_id = 1 "
+                "GROUP BY l.id, l.lesson_date ORDER BY l.lesson_date"
+            )
+        )
+        attention = conn.execute(
+            text(
+                "SELECT s.first_name, s.last_name, a.status "
+                "FROM students s JOIN attendance a ON a.student_id = s.id "
+                "WHERE a.status IN ('ABSENT','LATE') "
+                "AND a.lesson_id = (SELECT id FROM lessons ORDER BY lesson_date DESC LIMIT 1) "
+                "ORDER BY a.status = 'ABSENT' DESC, s.last_name"
+            )
+        )
+        return {
+            "percent": int(total.percent),
+            "late": int(total.late),
+            "absent": int(total.absent),
+            "days": [
+                {"lesson_date": r.lesson_date, "percent": int(r.percent)} for r in days
+            ],
+            "attention": [dict(r._mapping) for r in attention],
+        }
