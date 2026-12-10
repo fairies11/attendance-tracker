@@ -346,3 +346,34 @@ def api_reports():
             ],
             "attention": [dict(r._mapping) for r in attention],
         }
+
+
+@app.get("/notifications-page")
+def notifications_page():
+    return FileResponse(BASE_DIR / "frontend" / "notifications.html")
+
+
+@app.get("/api/notifications")
+def api_notifications():
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT id, type, title, text, is_read, "
+                "CAST(created_at AS CHAR) AS created_at "
+                "FROM notifications WHERE user_id = 1 "
+                "ORDER BY created_at DESC"
+            )
+        )
+        result = []
+        for r in rows:
+            d = dict(r._mapping)
+            d["is_read"] = bool(d["is_read"])
+            result.append(d)
+        return result
+
+
+@app.post("/api/notifications/read-all")
+def api_read_all():
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE notifications SET is_read = TRUE WHERE user_id = 1"))
+    return {"ok": True}
