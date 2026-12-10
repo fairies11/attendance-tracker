@@ -228,3 +228,74 @@ def api_save_marks(lesson_id: int, data: MarksIn):
                 {"s": m.student_id, "l": lesson_id, "st": m.status},
             )
     return {"saved": len(data.marks)}
+
+
+import csv
+import io
+
+from fastapi.responses import Response
+
+
+def load_journal():
+    with engine.connect() as conn:
+        lessons = [
+            dict(r._mapping)
+            for r in conn.execute(
+                text(
+                    "SELECT id, CAST(lesson_date AS CHAR) AS lesson_date "
+                    "FROM lessons WHERE group_id = 1 ORDER BY lesson_date"
+                )
+            )
+        ]
+        students = [
+            dict(r._mapping)
+            for r in conn.execute(
+                text(
+                    "SELECT id, first_name, last_name "
+                    "FROM students WHERE group_id = 1 ORDER BY id"
+                )
+            )
+        ]
+        table = {}
+        for m in conn.execute(
+            text(
+                "SELECT a.student_id, a.lesson_id, a.status "
+                "FROM attendance a JOIN lessons l ON l.id = a.lesson_id "
+                "WHERE l.group_id = 1"
+            )
+        ):
+            table[(m.student_id, m.lesson_id)] = m.status
+    for s in students:
+        s["marks"] = {str(l["id"]): table.get((s["id"], l["id"])) for l in lessons}
+    return lessons, students
+
+
+@app.get("/journal-page")
+def journal_page():
+    return FileResponse(BASE_DIR / "frontend" / "journal.html")
+
+
+@app.get("/api/journal")
+def api_journal():
+    lessons, students = load_journal()
+    return {"lessons": lessons, "students": students}
+
+
+@app.get("/api/journal.csv")
+def journal_csv():
+    lessons, students = load_journal()
+    names = {"PRESENT": "Был", "LATE": "Опоздал", "ABSENT": "Нет"}
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=";")
+    w.writerow(["Обучающийся"] + [l["lesson_date"] for l in lessons])
+    for s in students:
+        w.writerow(
+            [s["first_name"] + " " + s["last_name"]]
+            + [names.get(s["marks"][str(l["id"])], "") for l in lessons]
+        )
+    data = ("\ufeff" + buf.getvalue()).encode("utf-8")
+    return Response(
+        content=data,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="journal.csv"'},
+    )
