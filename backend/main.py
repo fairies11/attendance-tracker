@@ -377,3 +377,83 @@ def api_read_all():
     with engine.begin() as conn:
         conn.execute(text("UPDATE notifications SET is_read = TRUE WHERE user_id = 1"))
     return {"ok": True}
+
+
+import secrets
+
+import bcrypt
+from fastapi import Request
+from fastapi.responses import JSONResponse, RedirectResponse
+
+PUBLIC_PATHS = {"/login", "/api/login"}
+
+
+class LoginIn(BaseModel):
+    email: str
+    password: str
+
+
+def current_user_id(request: Request):
+    key = request.cookies.get("session")
+    if not key:
+        return None
+    with engine.connect() as conn:
+        row = conn.execute(
+            text("SELECT user_id FROM sessions WHERE session_key = :k"),
+            {"k": key},
+        ).first()
+    return row.user_id if row else None
+
+
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    if path in PUBLIC_PATHS or current_user_id(request) is not None:
+        return await call_next(request)
+    if path.startswith("/api/"):
+        return JSONResponse({"detail": "Требуется вход"}, status_code=401)
+    return RedirectResponse("/login")
+
+
+@app.get("/login")
+def login_page():
+    return FileResponse(BASE_DIR / "frontend" / "login.html")
+
+
+@app.post("/api/login")
+def api_login(data: LoginIn):
+    with engine.connect() as conn:
+        user = conn.execute(
+            text("SELECT id, password_hash FROM users WHERE email = :e"),
+            {"e": data.email.strip()},
+        ).first()
+    ok = False
+    if user:
+        try:
+            ok = bcrypt.checkpw(data.password.encode(), user.password_hash.encode())
+        except ValueError:
+            ok = False
+    if not ok:
+        raise HTTPException(status_code=401, detail="Неверная почта или пароль")
+    key = secrets.token_hex(32)
+    with engine.begin() as conn:
+        conn.execute(
+            text("INSERT INTO sessions (session_key, user_id) VALUES (:k, :u)"),
+            {"k": key, "u": user.id},
+        )
+    resp = JSONResponse({"ok": True})
+    resp.set_cookie("session", key, httponly=True, samesite="lax", max_age=8 * 3600)
+    return resp
+
+
+@app.get("/logout")
+def logout(request: Request):
+    key = request.cookies.get("session")
+    if key:
+        with engine.begin() as conn:
+            conn.execute(
+                text("DELETE FROM sessions WHERE session_key = :k"), {"k": key}
+            )
+    resp = RedirectResponse("/login")
+    resp.delete_cookie("session")
+    return resp
