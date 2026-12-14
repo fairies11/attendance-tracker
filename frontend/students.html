@@ -221,6 +221,11 @@
             color: #167A55
         }
 
+        .b-NONE {
+            background: #EDE6F2;
+            color: #746782
+        }
+
         .empty {
             color: var(--muted);
             padding: 16px 10px;
@@ -300,7 +305,7 @@
             document.getElementById("rows").innerHTML = list.length ? list.map(s =>
                 '<tr><td><div class="who"><div class="av">' + (s.first_name[0] + s.last_name[0]).toUpperCase() + '</div>' +
                 s.first_name + " " + s.last_name + '</div></td><td>' + s.month_percent + '%</td>' +
-                '<td><span class="badge b-' + s.today_status + '">' + STATUS[s.today_status] + '</span></td></tr>'
+                '<td><span class="badge b-' + (s.today_status || "NONE") + '">' + STATUS[s.today_status] + '</span></td></tr>'
             ).join("") : '<tr><td colspan="3" class="empty">Никого не найдено</td></tr>';
         }
 

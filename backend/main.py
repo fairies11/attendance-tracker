@@ -65,6 +65,7 @@ def get_attendance():
 
 @app.get("/api/dashboard")
 def get_dashboard():
+    last = "(SELECT id FROM lessons ORDER BY lesson_date DESC LIMIT 1)"
     with engine.connect() as conn:
         stats = conn.execute(
             text(
@@ -74,16 +75,14 @@ def get_dashboard():
                 "COALESCE(SUM(status = 'ABSENT'), 0) AS absent, "
                 "COALESCE(ROUND(100 * SUM(status IN ('PRESENT','LATE')) "
                 "/ NULLIF(COUNT(*), 0)), 0) AS percent "
-                "FROM attendance "
-                "WHERE lesson_id = (SELECT id FROM lessons ORDER BY lesson_date DESC LIMIT 1)"
+                "FROM attendance WHERE lesson_id = " + last
             )
         ).one()
         attention = conn.execute(
             text(
                 "SELECT s.first_name, s.last_name, a.status "
                 "FROM students s JOIN attendance a ON a.student_id = s.id "
-                "WHERE a.status IN ('ABSENT','LATE') "
-                "AND a.lesson_id = (SELECT id FROM lessons ORDER BY lesson_date DESC LIMIT 1) "
+                "WHERE a.status IN ('ABSENT','LATE') AND a.lesson_id = " + last + " "
                 "ORDER BY a.status = 'ABSENT' DESC, s.last_name"
             )
         )
@@ -103,10 +102,24 @@ def get_dashboard():
             .mappings()
             .first()
         )
+        days = conn.execute(
+            text(
+                "SELECT d.lesson_date, d.percent FROM ("
+                "SELECT l.lesson_date AS lesson_date, "
+                "ROUND(100 * SUM(a.status IN ('PRESENT','LATE')) / COUNT(*)) AS percent "
+                "FROM lessons l JOIN attendance a ON a.lesson_id = l.id "
+                "WHERE l.group_id = 1 GROUP BY l.id, l.lesson_date "
+                "ORDER BY l.lesson_date DESC LIMIT 6) d "
+                "ORDER BY d.lesson_date"
+            )
+        )
 
         result = {k: int(v) for k, v in stats._mapping.items()}
         result["attention"] = [dict(r._mapping) for r in attention]
         result["lesson"] = dict(lesson) if lesson else None
+        result["days"] = [
+            {"lesson_date": str(r.lesson_date), "percent": int(r.percent)} for r in days
+        ]
         return result
 
 

@@ -457,11 +457,14 @@
             }
 
             // Диаграмма: пока только сегодняшний столбец из базы, остальные временные
-            const days = [["Пн", 93], ["Вт", 98], ["Ср", 92], ["Чт", 90], ["Пт", 85], ["Сегодня", d.percent]];
-            document.getElementById("bars").innerHTML = days.map(([name, v], i) =>
-                '<div class="bar' + (i === 5 ? " today" : "") + '">' + v + '%' +
-                '<div style="height:' + (v * 1.2) + 'px"></div>' + name + '</div>'
-            ).join("");
+            const names = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+            const days = d.days;
+            document.getElementById("bars").innerHTML = days.map((x, i) => {
+                const dt = new Date(x.lesson_date + "T00:00:00");
+                const name = i === days.length - 1 ? "Сегодня" : names[dt.getDay()];
+                return '<div class="bar' + (i === days.length - 1 ? " today" : "") + '">' + x.percent + '%' +
+                    '<div style="height:' + (x.percent * 1.2) + 'px"></div>' + name + '</div>';
+            }).join("");
 
             const box = document.getElementById("attention");
             if (d.attention.length === 0) {
