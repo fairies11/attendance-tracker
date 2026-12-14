@@ -517,3 +517,39 @@ def api_add_student(data: StudentIn):
             {"f": first, "l": last, "e": email, "n": number, "g": data.group_id},
         )
     return {"ok": True}
+
+
+class ProfileIn(BaseModel):
+    first_name: str
+    last_name: str
+
+
+@app.get("/settings-page")
+def settings_page():
+    return FileResponse(BASE_DIR / "frontend" / "settings.html")
+
+
+@app.get("/api/me")
+def api_me(request: Request):
+    uid = current_user_id(request)
+    with engine.connect() as conn:
+        row = conn.execute(
+            text("SELECT first_name, last_name, email FROM users WHERE id = :i"),
+            {"i": uid},
+        ).first()
+    return dict(row._mapping)
+
+
+@app.post("/api/me")
+def api_update_me(request: Request, data: ProfileIn):
+    first = data.first_name.strip()
+    last = data.last_name.strip()
+    if not first or not last:
+        raise HTTPException(status_code=400, detail="Заполните имя и фамилию")
+    uid = current_user_id(request)
+    with engine.begin() as conn:
+        conn.execute(
+            text("UPDATE users SET first_name = :f, last_name = :l WHERE id = :i"),
+            {"f": first, "l": last, "i": uid},
+        )
+    return {"ok": True}
