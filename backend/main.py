@@ -457,3 +457,50 @@ def logout(request: Request):
     resp = RedirectResponse("/login")
     resp.delete_cookie("session")
     return resp
+
+
+from typing import Optional
+
+
+class StudentIn(BaseModel):
+    first_name: str
+    last_name: str
+    group_id: int
+    email: Optional[str] = None
+    student_number: str
+
+
+@app.get("/add-student-page")
+def add_student_page():
+    return FileResponse(BASE_DIR / "frontend" / "add-student.html")
+
+
+@app.post("/api/students")
+def api_add_student(data: StudentIn):
+    first = data.first_name.strip()
+    last = data.last_name.strip()
+    number = data.student_number.strip()
+    email = (data.email or "").strip() or None
+    if not first or not last or not number:
+        raise HTTPException(status_code=400, detail="Заполните имя, фамилию и номер")
+    with engine.begin() as conn:
+        group = conn.execute(
+            text("SELECT id FROM study_groups WHERE id = :g"), {"g": data.group_id}
+        ).first()
+        if not group:
+            raise HTTPException(status_code=400, detail="Группа не найдена")
+        exists = conn.execute(
+            text("SELECT id FROM students WHERE student_number = :n"), {"n": number}
+        ).first()
+        if exists:
+            raise HTTPException(
+                status_code=409, detail="Такой номер обучающегося уже есть"
+            )
+        conn.execute(
+            text(
+                "INSERT INTO students (first_name, last_name, email, student_number, group_id) "
+                "VALUES (:f, :l, :e, :n, :g)"
+            ),
+            {"f": first, "l": last, "e": email, "n": number, "g": data.group_id},
+        )
+    return {"ok": True}
