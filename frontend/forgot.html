@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Attendance Tracker: Восстановление пароля</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #7942B3;
+            --deep: #633197;
+            --soft: #F1E8FA;
+            --bg: #FAF8FC;
+            --white: #fff;
+            --ink: #251B32;
+            --muted: #746782;
+            --line: #EDE6F2
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            display: flex;
+            min-height: 100vh
+        }
+
+        .left {
+            flex: 1;
+            background: var(--soft);
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center
+        }
+
+        .left h1 {
+            font-size: 38px;
+            line-height: 1.15;
+            color: var(--deep);
+            margin-bottom: 14px
+        }
+
+        .left p {
+            color: var(--muted);
+            max-width: 420px;
+            line-height: 1.5
+        }
+
+        .right {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            padding: 24px
+        }
+
+        .box {
+            width: 100%;
+            max-width: 380px;
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 28px
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px
+        }
+
+        .logo i {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--brand);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-style: normal;
+            font-weight: 700
+        }
+
+        .logo b {
+            display: block;
+            font-size: 15px
+        }
+
+        .logo small {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: .08em
+        }
+
+        h2 {
+            font-size: 22px;
+            margin-bottom: 6px
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 18px
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--bg);
+            font: inherit;
+            font-size: 14px;
+            margin-bottom: 14px
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--brand);
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            margin-bottom: 10px
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            border-radius: 12px;
+            background: var(--soft);
+            color: var(--deep);
+            font-weight: 600;
+            font-size: 15px;
+            text-decoration: none
+        }
+
+        #msg {
+            font-size: 14px;
+            margin-bottom: 12px;
+            min-height: 18px;
+            color: #167A55
+        }
+
+        #msg.err {
+            color: #B0264A
+        }
+
+        .help {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 16px
+        }
+
+        @media(max-width:860px) {
+            .left {
+                display: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="left">
+        <h1>Посещаемость.<br>Без лишних действий.</h1>
+        <p>Учебные группы, ежедневные отметки и понятная аналитика — в едином рабочем пространстве преподавателя.</p>
+    </div>
+    <div class="right">
+        <form class="box" id="form">
+            <div class="logo"><i>✓</i>
+                <div><b>Attendance</b><small>TRACKER</small></div>
+            </div>
+            <h2>Восстановить пароль</h2>
+            <div class="hint">Введите рабочую почту — отправим ссылку для восстановления.</div>
+            <label for="email">Электронная почта</label>
+            <input id="email" type="email" placeholder="teacher@college.ru" required>
+            <div id="msg"></div>
+            <button type="submit">Отправить ссылку</button>
+            <a class="back" href="/login">Вернуться ко входу</a>
+            <div class="help">Нужна помощь? Обратитесь к администратору.</div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById("form").addEventListener("submit", async e => {
+            e.preventDefault();
+            const msg = document.getElementById("msg");
+            msg.className = "";
+            try {
+                const r = await fetch("/api/forgot", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: document.getElementById("email").value })
+                });
+                if (!r.ok) throw new Error();
+                msg.textContent = "Если такая почта есть в системе, мы отправили на неё ссылку. Если письма нет, обратитесь к администратору.";
+            } catch (x) {
+                msg.className = "err";
+                msg.textContent = "Не удалось отправить запрос. Попробуйте ещё раз.";
+            }
+        });
+    </script>
+</body>
+
+</html>

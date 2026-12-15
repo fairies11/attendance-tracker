@@ -398,7 +398,7 @@ import bcrypt
 from fastapi import Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
-PUBLIC_PATHS = {"/login", "/api/login"}
+PUBLIC_PATHS = {"/login", "/api/login", "/forgot", "/api/forgot", "/mobile.js"}
 
 
 class LoginIn(BaseModel):
@@ -598,3 +598,19 @@ def api_student(student_id: int):
     result["absent"] = sum(1 for h in history if h["status"] == "ABSENT")
     result["history"] = history
     return result
+
+
+class ForgotIn(BaseModel):
+    email: str
+
+
+@app.get("/forgot")
+def forgot_page():
+    return FileResponse(BASE_DIR / "frontend" / "forgot.html")
+
+
+@app.post("/api/forgot")
+def api_forgot(data: ForgotIn):
+    # Письма не отправляются: ответ всегда одинаковый,
+    # чтобы нельзя было узнать, есть ли такая почта в системе.
+    return {"ok": True}
