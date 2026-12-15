@@ -553,3 +553,10 @@ def api_update_me(request: Request, data: ProfileIn):
             {"f": first, "l": last, "i": uid},
         )
     return {"ok": True}
+
+
+@app.get("/mobile.js")
+def mobile_js():
+    return FileResponse(
+        BASE_DIR / "frontend" / "mobile.js", media_type="application/javascript"
+    )
