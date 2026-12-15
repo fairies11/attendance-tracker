@@ -32,7 +32,7 @@ CREATE TABLE `attendance` (
   KEY `lesson_id` (`lesson_id`),
   CONSTRAINT `attendance_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `students` (`id`),
   CONSTRAINT `attendance_ibfk_2` FOREIGN KEY (`lesson_id`) REFERENCES `lessons` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=80 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=112 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -41,7 +41,7 @@ CREATE TABLE `attendance` (
 
 LOCK TABLES `attendance` WRITE;
 /*!40000 ALTER TABLE `attendance` DISABLE KEYS */;
-INSERT INTO `attendance` VALUES (1,1,1,'PRESENT'),(2,2,1,'PRESENT'),(3,3,1,'LATE'),(4,4,1,'PRESENT'),(5,5,1,'PRESENT'),(6,6,1,'ABSENT'),(7,7,1,'LATE'),(8,8,1,'PRESENT'),(9,1,2,'PRESENT'),(10,2,2,'PRESENT'),(11,3,2,'PRESENT'),(12,4,2,'PRESENT'),(13,5,2,'PRESENT'),(14,6,2,'PRESENT'),(15,7,2,'PRESENT'),(16,8,2,'PRESENT'),(17,1,3,'PRESENT'),(18,2,3,'PRESENT'),(19,3,3,'LATE'),(20,4,3,'PRESENT'),(21,5,3,'PRESENT'),(22,6,3,'PRESENT'),(23,7,3,'PRESENT'),(24,8,3,'PRESENT'),(25,1,4,'PRESENT'),(26,2,4,'PRESENT'),(27,3,4,'PRESENT'),(28,4,4,'PRESENT'),(29,5,4,'PRESENT'),(30,6,4,'ABSENT'),(31,7,4,'PRESENT'),(32,8,4,'PRESENT');
+INSERT INTO `attendance` VALUES (1,1,1,'PRESENT'),(2,2,1,'ABSENT'),(3,3,1,'PRESENT'),(4,4,1,'PRESENT'),(5,5,1,'PRESENT'),(6,6,1,'ABSENT'),(7,7,1,'ABSENT'),(8,8,1,'PRESENT'),(9,1,2,'PRESENT'),(10,2,2,'PRESENT'),(11,3,2,'PRESENT'),(12,4,2,'PRESENT'),(13,5,2,'PRESENT'),(14,6,2,'PRESENT'),(15,7,2,'PRESENT'),(16,8,2,'PRESENT'),(17,1,3,'PRESENT'),(18,2,3,'PRESENT'),(19,3,3,'LATE'),(20,4,3,'PRESENT'),(21,5,3,'PRESENT'),(22,6,3,'PRESENT'),(23,7,3,'PRESENT'),(24,8,3,'PRESENT'),(25,1,4,'PRESENT'),(26,2,4,'PRESENT'),(27,3,4,'PRESENT'),(28,4,4,'PRESENT'),(29,5,4,'PRESENT'),(30,6,4,'ABSENT'),(31,7,4,'PRESENT'),(32,8,4,'PRESENT'),(80,1,5,'PRESENT'),(81,2,5,'PRESENT'),(82,3,5,'PRESENT'),(83,4,5,'PRESENT'),(84,5,5,'PRESENT'),(85,6,5,'PRESENT'),(86,7,5,'PRESENT'),(87,8,5,'PRESENT'),(88,1,6,'PRESENT'),(89,2,6,'PRESENT'),(90,3,6,'PRESENT'),(91,4,6,'PRESENT'),(92,5,6,'PRESENT'),(93,6,6,'ABSENT'),(94,7,6,'ABSENT'),(95,8,6,'PRESENT');
 /*!40000 ALTER TABLE `attendance` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -63,7 +63,7 @@ CREATE TABLE `lessons` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `group_id` (`group_id`,`lesson_date`),
   CONSTRAINT `lessons_ibfk_1` FOREIGN KEY (`group_id`) REFERENCES `study_groups` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -72,7 +72,7 @@ CREATE TABLE `lessons` (
 
 LOCK TABLES `lessons` WRITE;
 /*!40000 ALTER TABLE `lessons` DISABLE KEYS */;
-INSERT INTO `lessons` VALUES (1,1,'2026-11-16','Информатика','09:00:00','10:30:00','204'),(2,1,'2026-11-11','Информатика','09:00:00','10:30:00','204'),(3,1,'2026-11-12','Информатика','09:00:00','10:30:00','204'),(4,1,'2026-11-13','Информатика','09:00:00','10:30:00','204');
+INSERT INTO `lessons` VALUES (1,1,'2026-11-16','Информатика','09:00:00','10:30:00','204'),(2,1,'2026-11-11','Информатика','09:00:00','10:30:00','204'),(3,1,'2026-11-12','Информатика','09:00:00','10:30:00','204'),(4,1,'2026-11-13','Информатика','09:00:00','10:30:00','204'),(5,1,'2026-11-09','Информатика','09:00:00','10:30:00','204'),(6,1,'2026-11-10','Информатика','09:00:00','10:30:00','204');
 /*!40000 ALTER TABLE `lessons` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -130,6 +130,7 @@ CREATE TABLE `sessions` (
 
 LOCK TABLES `sessions` WRITE;
 /*!40000 ALTER TABLE `sessions` DISABLE KEYS */;
+INSERT INTO `sessions` VALUES ('3af6ea14da085405cda05519f9e9aef22a68c6b246e7267dd6d6baf27b490379',1,'2026-12-14 15:57:54'),('998c73796e27081925fade63a7f0d19575b04f094a016e7d2b330e8f9457750d',1,'2026-12-15 15:00:41');
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -151,7 +152,7 @@ CREATE TABLE `students` (
   UNIQUE KEY `student_number` (`student_number`),
   KEY `group_id` (`group_id`),
   CONSTRAINT `students_ibfk_1` FOREIGN KEY (`group_id`) REFERENCES `study_groups` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -229,4 +230,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-13 21:19:13
+-- Dump completed on 2026-12-15 15:05:49
