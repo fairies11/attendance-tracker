@@ -560,3 +560,41 @@ def mobile_js():
     return FileResponse(
         BASE_DIR / "frontend" / "mobile.js", media_type="application/javascript"
     )
+
+
+@app.get("/student-page")
+def student_page():
+    return FileResponse(BASE_DIR / "frontend" / "student.html")
+
+
+@app.get("/api/student/{student_id}")
+def api_student(student_id: int):
+    with engine.connect() as conn:
+        s = conn.execute(
+            text(
+                "SELECT s.id, s.first_name, s.last_name, s.email, s.student_number, "
+                "g.name AS group_name "
+                "FROM students s JOIN study_groups g ON g.id = s.group_id "
+                "WHERE s.id = :i"
+            ),
+            {"i": student_id},
+        ).first()
+        if not s:
+            raise HTTPException(status_code=404, detail="Студент не найден")
+        rows = conn.execute(
+            text(
+                "SELECT CAST(l.lesson_date AS CHAR) AS lesson_date, a.status "
+                "FROM lessons l JOIN attendance a ON a.lesson_id = l.id "
+                "WHERE a.student_id = :i ORDER BY l.lesson_date"
+            ),
+            {"i": student_id},
+        )
+        history = [dict(r._mapping) for r in rows]
+    total = len(history)
+    present = sum(1 for h in history if h["status"] in ("PRESENT", "LATE"))
+    result = dict(s._mapping)
+    result["percent"] = round(100 * present / total) if total else 0
+    result["late"] = sum(1 for h in history if h["status"] == "LATE")
+    result["absent"] = sum(1 for h in history if h["status"] == "ABSENT")
+    result["history"] = history
+    return result
